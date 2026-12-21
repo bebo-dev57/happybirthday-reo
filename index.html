@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday Reem 🌷 — Special Day</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #120c12;
+      --bg-glow: #3b262a;
+      --rose: #f472b6;
+      --rose-soft: #fda4af;
+      --cream: #f7ecd4;
+      --glass: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 232, 238, 0.22);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      background: radial-gradient(circle at 50% 25%, #3d282b 0%, #1d1418 48%, #0e0a0e 100%);
+      color: #fff7f8;
+      font-family: 'Cairo', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    #particlesCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px) scale(0.98);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      overflow-y: auto;
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .glass-card {
+      background: rgba(28, 19, 24, 0.62);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 232, 238, 0.35);
+      color: #fff7f8;
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.28s ease;
+      backdrop-filter: blur(8px);
+    }
+    .pill-btn:hover {
+      background: rgba(244, 114, 182, 0.25);
+      border-color: var(--rose-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(244, 114, 182, 0.28);
+    }
+    /* Gift box animation */
+    .gift-wrap {
+      position: relative;
+      width: 150px;
+      height: 140px;
+      cursor: pointer;
+      transition: transform 0.35s ease;
+    }
+    .gift-wrap:hover { transform: scale(1.06); }
+    .gift-lid {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 164px;
+      height: 36px;
+      background: linear-gradient(135deg, #5e3f47, #3d272e);
+      border: 1px solid rgba(255,220,230,0.35);
+      border-radius: 10px;
+      z-index: 3;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+    .gift-body {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 142px;
+      height: 110px;
+      background: linear-gradient(160deg, #4b3138, #2c1c21);
+      border: 1px solid rgba(255,220,230,0.28);
+      border-radius: 0 0 14px 14px;
+      z-index: 2;
+      box-shadow: 0 20px 55px rgba(244, 114, 182, 0.22);
+    }
+    .gift-ribbon-v {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      background: linear-gradient(180deg, #f9a8d4, #ec4899);
+    }
+    .gift-ribbon-h {
+      position: absolute;
+      left: 0; right: 0; top: 44%;
+      height: 16px;
+      background: linear-gradient(90deg, #ec4899, #f9a8d4, #ec4899);
+    }
+    .gift-bow {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 70px;
+      height: 28px;
+      z-index: 4;
+      transition: transform 0.8s ease, opacity 0.5s ease;
+    }
+    .gift-bow::before, .gift-bow::after {
+      content: "";
+      position: absolute;
+      width: 34px;
+      height: 24px;
+      border-radius: 50% 50% 0 50%;
+      background: linear-gradient(135deg, #fbcfe8, #f472b6);
+      top: 2px;
+    }
+    .gift-bow::before { left: 2px; transform: rotate(-18deg); }
+    .gift-bow::after { right: 2px; transform: scaleX(-1) rotate(-18deg); }
+    .gift-wrap.open .gift-lid { transform: translate(-50%, -85px) rotate(-18deg); opacity: 0; }
+    .gift-wrap.open .gift-bow { transform: translate(-50%, -100px) scale(0.7); opacity: 0; }
+    .gift-glow {
+      position: absolute;
+      inset: -40px;
+      background: radial-gradient(circle, rgba(249, 168, 212, 0.35) 0%, transparent 65%);
+      border-radius: 50%;
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    /* Polaroids */
+    .polaroid {
+      background: #fdf9f3;
+      padding: 8px 8px 26px;
+      border-radius: 6px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      color: #3d2a2f;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .polaroid:hover {
+      transform: scale(1.06) rotate(0deg) !important;
+      box-shadow: 0 18px 40px rgba(244, 114, 182, 0.32);
+      z-index: 10;
+    }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+    }
+    .float-p {
+      position: absolute;
+      width: 92px;
+      pointer-events: none;
+      opacity: 0.88;
+      animation: floatSoft 5s ease-in-out infinite;
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+      50% { transform: translateY(-10px) rotate(var(--rot, 0deg)); }
+    }
+    /* Tulip canvas inside stage */
+    .tulip-stage {
+      width: min(92vw, 400px);
+      height: min(56vh, 460px);
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0d090e;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+    }
+    .tulip-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hud-code {
+      position: absolute;
+      inset-inline: 10px;
+      bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(12, 10, 18, 0.82);
+      border: 1px solid rgba(216, 180, 254, 0.25);
+      backdrop-filter: blur(8px);
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #e9d5ff;
+      white-space: pre-wrap;
+    }
+    .hud-code .kw { color: #f472b6; }
+    .hud-code .fn { color: #c084fc; }
+    .hud-code .str { color: var(--cream); }
+    .cursor-blink {
+      display: inline-block;
+      animation: blink 0.9s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+  </style>
+</head>
+<body>
+
+  <!-- Floating stars, hearts & warm glow -->
+  <canvas id="particlesCanvas"></canvas>
+
+  <!-- 1. COUNTDOWN SCREEN -->
+  <section id="screen-countdown" class="screen active text-center">
+    <!-- صورتان جانبيتان حول التايمر (يمين وشمال) -->
+    <div class="polaroid float-p hidden sm:block" style="top:24%; left:6%; --rot:-8deg;">
+      <img src="cd1.jpg" onerror="this.src='https://placehold.co/240x240/3b262a/f7ecd4?text=cd1.jpg'" alt="Countdown left memory">
+    </div>
+    <div class="polaroid float-p hidden sm:block" style="top:24%; right:6%; --rot:8deg; animation-delay:0.8s;">
+      <img src="cd2.jpg" onerror="this.src='https://placehold.co/240x240/4a2c38/f7ecd4?text=cd2.jpg'" alt="Countdown right memory">
+    </div>
+
+    <p class="text-[11px] tracking-[0.28em] uppercase text-pink-200/80 mb-3">• Counting the <span onclick="goToScreen('screen-gift')" class="cursor-default select-none">Moments</span> •</p>
+    <h1 class="font-serif-display text-4xl sm:text-6xl font-bold text-white leading-tight mb-1">
+      Her Special Day
+    </h1>
+    <h2 class="font-serif-display italic text-2xl sm:text-4xl text-pink-200 mb-3">
+      is Coming
+    </h2>
+    <p class="text-sm text-pink-100/75 mb-7 max-w-md">
+      حاجة صغيرة معمولة مخصوص لعيد ميلاد <span class="text-pink-300 font-semibold">ريم</span> 🤍
+    </p>
+
+    <div class="grid grid-cols-4 gap-2 sm:gap-4 mb-7" dir="ltr">
+      <div class="glass-card rounded-2xl px-3 py-4 sm:px-6 sm:py-5 min-w-[70px] sm:min-w-[96px]">
+        <div id="cd-days" class="font-serif-display text-2xl sm:text-4xl font-bold">00</div>
+        <div class="text-[10px] tracking-[0.18em] uppercase text-pink-200/70 mt-1">Days</div>
+      </div>
+      <div class="glass-card rounded-2xl px-3 py-4 sm:px-6 sm:py-5 min-w-[70px] sm:min-w-[96px]">
+        <div id="cd-hours" class="font-serif-display text-2xl sm:text-4xl font-bold">00</div>
+        <div class="text-[10px] tracking-[0.18em] uppercase text-pink-200/70 mt-1">Hours</div>
+      </div>
+      <div class="glass-card rounded-2xl px-3 py-4 sm:px-6 sm:py-5 min-w-[70px] sm:min-w-[96px]">
+        <div id="cd-mins" class="font-serif-display text-2xl sm:text-4xl font-bold">00</div>
+        <div class="text-[10px] tracking-[0.18em] uppercase text-pink-200/70 mt-1">Minutes</div>
+      </div>
+      <div class="glass-card rounded-2xl px-3 py-4 sm:px-6 sm:py-5 min-w-[70px] sm:min-w-[96px]">
+        <div id="cd-secs" class="font-serif-display text-2xl sm:text-4xl font-bold">03</div>
+        <div class="text-[10px] tracking-[0.18em] uppercase text-pink-200/70 mt-1">Seconds</div>
+      </div>
+    </div>
+
+    <p id="cd-status" class="text-xs text-pink-100/80 mb-4">ناقص على عيد ميلاد كيان روحي:</p>
+    <div class="glass-card rounded-full px-4 py-2 mb-5 flex flex-wrap items-center justify-center gap-3">
+      <button id="musicToggleBtn" type="button" onclick="toggleBgMusic()" class="text-xs text-pink-200 hover:text-white cursor-pointer">
+        ▶ تشغيل الأغنية
+      </button>
+      <label class="flex items-center gap-2 text-[11px] text-pink-100/80" dir="ltr">
+        <span>🔊</span>
+        <input id="musicVolume" type="range" min="0" max="1" step="0.05" value="0.8" oninput="setMusicVolume(this.value)" class="w-20 accent-pink-400 cursor-pointer">
+      </label>
+      <span class="text-[11px] text-pink-100/70">music.mp3</span>
+    </div>
+    <button id="openGiftBtn" class="pill-btn hidden" onclick="goToScreen('screen-gift')">
+      ✨ OPEN HER GIFT →
+    </button>
+  </section>
+
+  <!-- Persistent background audio across all screens -->
+  <audio id="bgMusic" loop preload="auto"></audio>
+
+  <!-- 2. GIFT BOX SCREEN -->
+  <section id="screen-gift" class="screen text-center">
+    <p class="text-[11px] tracking-[0.28em] uppercase text-pink-200/80 mb-10">• Something Special For You •</p>
+    <div id="giftBox" class="gift-wrap mb-10" onclick="openGiftBox()">
+      <div class="gift-glow"></div>
+      <div class="gift-bow"></div>
+      <div class="gift-lid">
+        <div class="gift-ribbon-v"></div>
+      </div>
+      <div class="gift-body">
+        <div class="gift-ribbon-v"></div>
+        <div class="gift-ribbon-h"></div>
+      </div>
+    </div>
+    <p class="text-sm text-pink-100/85">دوسي على الهدية عشان تفتحيها يا ريم 🎁</p>
+  </section>
+
+  <!-- 3. YOUR SPECIAL DAY SCREEN (WITH FLOATING POLAROIDS) -->
+  <section id="screen-special" class="screen text-center">
+    <!-- Floating side polaroids (desktop & tablet) -->
+    <div class="polaroid float-p hidden sm:block" style="top:14%; left:6%; --rot:-10deg;">
+      <img src="side1.jpg" onerror="this.src='https://placehold.co/240x240/3b262a/f7ecd4?text=side1.jpg'" alt="Memory 1">
+    </div>
+    <div class="polaroid float-p hidden sm:block" style="top:46%; left:4%; --rot:6deg; animation-delay:1s;">
+      <img src="side2.jpg" onerror="this.src='https://placehold.co/240x240/4a2c38/f7ecd4?text=side2.jpg'" alt="Memory 2">
+    </div>
+    <div class="polaroid float-p hidden sm:block" style="top:18%; right:6%; --rot:9deg; animation-delay:0.5s;">
+      <img src="side3.jpg" onerror="this.src='https://placehold.co/240x240/3a2835/f7ecd4?text=side3.jpg'" alt="Memory 3">
+    </div>
+    <div class="polaroid float-p hidden sm:block" style="top:52%; right:4%; --rot:-7deg; animation-delay:1.5s;">
+      <img src="side4.jpg" onerror="this.src='https://placehold.co/240x240/4c2d31/f7ecd4?text=side4.jpg'" alt="Memory 4">
+    </div>
+
+    <p class="text-[11px] tracking-[0.28em] uppercase text-pink-200/80 mb-3">• A Love Letter For You •</p>
+    <h1 class="font-serif-display text-5xl sm:text-7xl font-bold text-white leading-none mb-2">
+      Your
+    </h1>
+    <h2 class="font-serif-display text-4xl sm:text-6xl font-bold text-pink-200 mb-4">
+      Special Day
+    </h2>
+    <p class="text-sm text-pink-100/80 mb-7">Created with love, just for Reem 🌷</p>
+    <button class="pill-btn" onclick="openLetterScreen()">
+      READ MY LETTER →
+    </button>
+  </section>
+
+  <!-- 4. BIRTHDAY LETTER SCREEN (TYPEWRITER) -->
+  <section id="screen-letter" class="screen">
+    <h2 class="font-serif-display italic text-3xl sm:text-5xl text-white mb-5 text-center">Happy Birthday</h2>
+    <div id="letterCard" class="glass-card rounded-2xl p-5 sm:p-8 w-full max-w-2xl max-h-[58vh] overflow-y-auto text-right leading-relaxed text-sm sm:text-base text-pink-50/95">
+      <p class="font-semibold text-pink-300 mb-3">كل سنة وأنتي طيبة يا ريم 🤍</p>
+      <div id="letterText" class="whitespace-pre-line min-h-[140px]"></div><span class="cursor-blink text-pink-300">▌</span>
+    </div>
+    <button class="pill-btn mt-6" onclick="openBouquetScreen()">
+      SEE YOUR BOUQUET 🌷 →
+    </button>
+  </section>
+
+  <!-- 5. INTERACTIVE TULIP BOUQUET SCREEN -->
+  <section id="screen-bouquet" class="screen text-center">
+    <p class="text-[11px] tracking-[0.26em] uppercase text-pink-200/80 mb-2">• A Bouquet Just For You •</p>
+    <h2 class="font-serif-display italic text-2xl sm:text-3xl text-white mb-3">Tulips For Reem</h2>
+    <div class="tulip-stage">
+      <canvas id="scene"></canvas>
+      <div class="hud-code" id="codeBox"></div>
+    </div>
+    <div class="flex flex-wrap gap-3 justify-center mt-4">
+      <button class="pill-btn !py-2 !px-4 !text-xs" onclick="replayTulips()">إعادة التفتح ↻</button>
+      <button class="pill-btn !py-2 !px-5 !text-xs" onclick="goToScreen('screen-memories')">OUR MEMORIES 📸 →</button>
+    </div>
+  </section>
+
+  <!-- 6. MEMORIES POLAROID GALLERY -->
+  <section id="screen-memories" class="screen text-center !justify-start pt-10 pb-10">
+    <p class="text-[11px] tracking-[0.26em] uppercase text-pink-200/80 mb-1">• Every Memory Captured •</p>
+    <h2 class="font-serif-display italic text-3xl sm:text-5xl text-white mb-6">Our Memories</h2>
+    <div id="memoriesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5 w-full max-w-4xl px-2 mb-7"></div>
+    <button class="pill-btn" onclick="goToScreen('screen-video')">
+      WATCH VIDEO 🎬 →
+    </button>
+  </section>
+
+  <!-- 6.5. SPECIAL MEMORY VIDEO SCREEN -->
+  <section id="screen-video" class="screen text-center">
+    <p class="text-[11px] tracking-[0.26em] uppercase text-pink-200/80 mb-1">• A Special Video Message •</p>
+    <h2 class="font-serif-display italic text-3xl sm:text-5xl text-white mb-5">Our Special Memory</h2>
+    <div class="glass-card rounded-3xl p-3 sm:p-4 w-full max-w-xl mb-6">
+      <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black/70 border border-white/10">
+        <video id="memoryVideo" class="w-full h-full object-cover" controls playsinline poster="https://placehold.co/800x450/2c1c21/f7ecd4?text=Our+Special+Memory+Video">
+          <source id="memoryVideoSource" src="" type="video/mp4">
+          متصفحك لا يدعم تشغيل الفيديو.
+        </video>
+      </div>
+    </div>
+    <button class="pill-btn" onclick="goToScreen('screen-wishes')">
+      BIRTHDAY WISHES ✨ →
+    </button>
+  </section>
+
+  <!-- 7. WISHES SCREEN -->
+  <section id="screen-wishes" class="screen text-center">
+    <div class="glass-card rounded-3xl p-6 sm:p-10 w-full max-w-xl">
+      <h2 class="font-serif-display italic text-3xl sm:text-4xl text-white mb-2">Birthday Wishes</h2>
+      <p class="text-xs text-pink-200/80 mb-5">Happy Birthday, Reem ♥</p>
+      <p class="text-sm sm:text-base leading-loose text-pink-50/90 mb-6">
+        بتمنالك سنة جديدة مليانة فرح ونجاح وراحة بال، وإن كل أحلامك تتحقق واحدة ورا التانية.
+        يا رب أيامك الجاية تكون كلها ضحك وسعادة وهدوء، وتفضلي دايماً منورة حياة كل اللي حواليكي.
+      </p>
+      <div class="text-2xl mb-5">💗</div>
+      <button class="pill-btn" onclick="openFinaleScreen()">
+        FOREVER &amp; ALWAYS →
+      </button>
+    </div>
+  </section>
+
+  <!-- 8. FINALE SCREEN -->
+  <section id="screen-finale" class="screen text-center">
+    <h1 id="finaleTitle" class="font-serif-display italic text-4xl sm:text-6xl font-bold text-white mb-4 min-h-[60px]"></h1>
+    <p class="text-sm sm:text-base text-pink-100/85 max-w-md leading-relaxed mb-3">
+      شكراً إنك موجودة دايماً، ويا رب الهدية البسيطة دي تفرحك وتخلي يومك أجمل يا ريم.
+    </p>
+    <p class="font-serif-display italic text-pink-300 text-lg mb-8">Forever yours. 🤍</p>
+    <button class="pill-btn" onclick="replayAll()">
+      ↻ REPLAY FROM START
+    </button>
+  </section>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION — عدّل البيانات والصور والرسالة من هنا بسهولة
+    // =========================================================================
+    const CONFIG = {
+      author: "bebo_dev",
+      recipient: "Reem",
+      // 25 أبريل 2027 الساعة 12 بالليل بتوقيت مصر (القاهرة +02:00)
+      targetDate: "2027-04-25T00:00:00+02:00",
+      // حط ملف الأغنية جنب index.html باسم music.mp3
+      musicSrc: "music.mp3",
+      // تقدر تعدّل الرسالة من GitHub مباشرة عن طريق ملف letter.txt جنب index.html
+      letterFile: "letter.txt",
+      letterContent: "كل سنة وأنتي طيبة يا كياني",
+      // غيّر روابط الصور دي بروابط صوركم الحقيقية (أو حط صور جوه الفولدر زي "photos/1.jpg")
+      videoSrc: "video.mp4",
+      memories: [
+        { src: "mem1.jpg", caption: "Sweet Day 1", rot: "-3deg" },
+        { src: "mem2.jpg", caption: "Best Smile", rot: "2deg" },
+        { src: "mem3.jpg", caption: "Lovely Moment", rot: "-2deg" },
+        { src: "mem4.jpg", caption: "Always Happy", rot: "3deg" },
+        { src: "mem5.jpg", caption: "Pure Joy", rot: "2deg" },
+        { src: "mem6.jpg", caption: "Special Memory", rot: "-3deg" },
+        { src: "mem7.jpg", caption: "Together", rot: "3deg" },
+        { src: "mem8.jpg", caption: "Reem 🌷", rot: "-2deg" }
+      ],
+      bloomDuration: 7.5
+    };
+
+    // =========================================================================
+    // SCREEN NAVIGATION
+    // =========================================================================
+    const bgMusic = document.getElementById("bgMusic");
+    const musicToggleBtn = document.getElementById("musicToggleBtn");
+
+    if (CONFIG.musicSrc) {
+      bgMusic.src = CONFIG.musicSrc;
+    }
+    bgMusic.volume = 0.8;
+
+    function setMusicVolume(val) {
+      const vol = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      bgMusic.volume = vol;
+      if (vol > 0 && bgMusic.muted) {
+        bgMusic.muted = false;
+      }
+    }
+
+    function syncMusicBtn() {
+      if (!musicToggleBtn) return;
+      musicToggleBtn.textContent = bgMusic.paused ? "▶ تشغيل الأغنية" : "⏸ إيقاف الأغنية";
+    }
+
+    function toggleBgMusic() {
+      if (!CONFIG.musicSrc) return;
+      if (bgMusic.paused) {
+        bgMusic.play().catch(() => {});
+      } else {
+        bgMusic.pause();
+      }
+      syncMusicBtn();
+    }
+
+    bgMusic.addEventListener("play", syncMusicBtn);
+    bgMusic.addEventListener("pause", syncMusicBtn);
+
+    function goToScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById(id);
+      if (target) target.classList.add("active");
+      // أول تفاعل للمستخدم يبدأ الأغنية تلقائي لو كانت متوقفة
+      if (CONFIG.musicSrc && bgMusic.paused && id !== "screen-countdown") {
+        bgMusic.play().catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // 1. BACKGROUND PARTICLES (STARS + SOFT HEARTS)
+    // =========================================================================
+    const pCanvas = document.getElementById("particlesCanvas");
+    const pCtx = pCanvas.getContext("2d");
+    let pw = 0, ph = 0;
+
+    function resizeBg() {
+      pw = pCanvas.width = window.innerWidth;
+      ph = pCanvas.height = window.innerHeight;
+    }
+    resizeBg();
+    window.addEventListener("resize", resizeBg);
+
+    const bgItems = Array.from({ length: 58 }, (_, i) => ({
+      x: Math.random() * 1,
+      y: Math.random() * 1,
+      r: 1 + Math.random() * 2.5,
+      vy: 0.00018 + Math.random() * 0.00035,
+      vx: (Math.random() - 0.5) * 0.00012,
+      a: 0.25 + Math.random() * 0.55,
+      isHeart: i % 8 === 0
+    }));
+
+    function drawBg() {
+      pCtx.clearRect(0, 0, pw, ph);
+      for (const it of bgItems) {
+        it.y -= it.vy;
+        it.x += it.vx;
+        if (it.y < -0.05) { it.y = 1.05; it.x = Math.random(); }
+        if (it.x < -0.05) it.x = 1.05;
+        if (it.x > 1.05) it.x = -0.05;
+
+        const x = it.x * pw;
+        const y = it.y * ph;
+        pCtx.save();
+        pCtx.globalAlpha = it.a;
+        if (it.isHeart) {
+          pCtx.fillStyle = "#fda4af";
+          pCtx.font = `${10 + it.r * 3}px serif`;
+          pCtx.fillText("♥", x, y);
+        } else {
+          pCtx.fillStyle = "#fff5f7";
+          pCtx.beginPath();
+          pCtx.arc(x, y, it.r, 0, Math.PI * 2);
+          pCtx.fill();
+        }
+        pCtx.restore();
+      }
+      requestAnimationFrame(drawBg);
+    }
+    requestAnimationFrame(drawBg);
+
+    // =========================================================================
+    // 2. COUNTDOWN TIMER
+    // =========================================================================
+    let cdInterval = null;
+    let cdTargetTime = CONFIG.targetDate
+      ? new Date(CONFIG.targetDate).getTime()
+      : Date.now() + 3500;
+
+    function startCountdown() {
+      clearInterval(cdInterval);
+      const openBtn = document.getElementById("openGiftBtn");
+      const statusEl = document.getElementById("cd-status");
+      openBtn.classList.add("hidden");
+      statusEl.textContent = "ناقص على عيد ميلاد كيان روحي:";
+
+      function tick() {
+        const diff = Math.max(0, cdTargetTime - Date.now());
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+
+        document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+        document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+        document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
+        document.getElementById("cd-secs").textContent = String(s).padStart(2, "0");
+
+        if (diff <= 0) {
+          clearInterval(cdInterval);
+          statusEl.textContent = "النهارده يومك المميز يا ريم ✨";
+          openBtn.classList.remove("hidden");
+        }
+      }
+      tick();
+      cdInterval = setInterval(tick, 250);
+    }
+    startCountdown();
+
+    // =========================================================================
+    // 3. GIFT BOX
+    // =========================================================================
+    function openGiftBox() {
+      const box = document.getElementById("giftBox");
+      if (box.classList.contains("open")) return;
+      box.classList.add("open");
+      setTimeout(() => goToScreen("screen-special"), 900);
+    }
+
+    // =========================================================================
+    // 4. LETTER TYPEWRITER
+    // =========================================================================
+    async function loadLetterFromGitHub() {
+      if (!CONFIG.letterFile) return CONFIG.letterContent;
+      try {
+        const res = await fetch(`${CONFIG.letterFile}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return CONFIG.letterContent;
+        const text = (await res.text()).trim();
+        return text || CONFIG.letterContent;
+      } catch (_) {
+        return CONFIG.letterContent;
+      }
+    }
+
+    let letterTimer = null;
+    async function openLetterScreen() {
+      goToScreen("screen-letter");
+      const el = document.getElementById("letterText");
+      const card = document.getElementById("letterCard");
+      el.textContent = "";
+      card.scrollTop = 0;
+      clearInterval(letterTimer);
+
+      const activeLetter = await loadLetterFromGitHub();
+      let idx = 0;
+      const step = activeLetter.length > 2000 ? 28 : 1;
+      const speed = activeLetter.length > 2000 ? 22 : 45;
+
+      letterTimer = setInterval(() => {
+        idx += step;
+        el.textContent = activeLetter.slice(0, idx);
+        card.scrollTop = card.scrollHeight;
+        if (idx >= activeLetter.length) {
+          el.textContent = activeLetter;
+          clearInterval(letterTimer);
+        }
+      }, speed);
+    }
+
+    // =========================================================================
+    // 5. MEMORIES GALLERY
+    // =========================================================================
+    function buildMemories() {
+      const grid = document.getElementById("memoriesGrid");
+      grid.innerHTML = CONFIG.memories.map(m => `
+        <div class="polaroid" style="transform: rotate(${m.rot});">
+          <img src="${m.src}" alt="${m.caption}" onerror="this.src='https://placehold.co/400x400/3b262a/f7ecd4?text=Reem'">
+          <div class="text-xs mt-2 font-semibold text-center">${m.caption}</div>
+        </div>
+      `).join("");
+    }
+    buildMemories();
+
+    // Load special memory video if configured
+    if (CONFIG.videoSrc) {
+      const vSrc = document.getElementById("memoryVideoSource");
+      const vEl = document.getElementById("memoryVideo");
+      vSrc.src = CONFIG.videoSrc;
+      vEl.load();
+    }
+
+    // =========================================================================
+    // 6. FINALE PHRASES
+    // =========================================================================
+    const finalePhrases = ["Happy Birthday", "With All My Love", "Always & Forever"];
+    let finaleTimer = null;
+    function openFinaleScreen() {
+      goToScreen("screen-finale");
+      const titleEl = document.getElementById("finaleTitle");
+      let pIdx = 0;
+      clearInterval(finaleTimer);
+
+      function showPhrase() {
+        titleEl.textContent = finalePhrases[pIdx];
+        pIdx = (pIdx + 1) % finalePhrases.length;
+      }
+      showPhrase();
+      finaleTimer = setInterval(showPhrase, 2400);
+    }
+
+    // =========================================================================
+    // 7. REPLAY ALL
+    // =========================================================================
+    function replayAll() {
+      document.getElementById("giftBox").classList.remove("open");
+      cdTargetTime = CONFIG.targetDate
+        ? new Date(CONFIG.targetDate).getTime()
+        : Date.now() + 3500;
+      startCountdown();
+      goToScreen("screen-countdown");
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE TULIP BOUQUET (YOUR ORIGINAL CANVAS)
+    // =========================================================================
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const codeBox = document.getElementById("codeBox");
+
+    let w = 0, h = 0, dpr = 1;
+    function resizeTulip() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeTulip);
+
+    const petals = Array.from({ length: 30 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 1.2 + Math.random() * 2.2,
+      speed: 0.03 + Math.random() * 0.04,
+      drift: (Math.random() - 0.5) * 0.03,
+      phase: Math.random() * Math.PI * 2,
+      isPetal: i % 3 === 0
+    }));
+
+    const tulips = [
+      { ox: -48, oy: -24, rot: -0.34, scale: 0.88, delay: 0.22, hue: 344 },
+      { ox:  46, oy: -22, rot:  0.32, scale: 0.86, delay: 0.28, hue: 350 },
+      { ox: -25, oy: -52, rot: -0.16, scale: 0.96, delay: 0.34, hue: 348 },
+      { ox:  27, oy: -50, rot:  0.18, scale: 0.94, delay: 0.40, hue: 354 },
+      { ox:   0, oy: -70, rot:  0.00, scale: 1.04, delay: 0.46, hue: 346 },
+      { ox: -64, oy:  -4, rot: -0.46, scale: 0.78, delay: 0.52, hue: 352 },
+      { ox:  62, oy:  -2, rot:  0.45, scale: 0.80, delay: 0.56, hue: 342 }
+    ];
+
+    const fullCode = [
+      `const dev = "${CONFIG.author}";`,
+      `const to = "${CONFIG.recipient}";`,
+      `const bouquet = buildTulips({ wrap: "cream", ribbon: "rose" });`,
+      `console.log("Happy Birthday Reem 🌷");`
+    ].join("\n");
+
+    let tulipStart = performance.now();
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+
+    function openBouquetScreen() {
+      goToScreen("screen-bouquet");
+      setTimeout(() => {
+        resizeTulip();
+        tulipStart = performance.now();
+      }, 80);
+    }
+
+    function replayTulips() {
+      tulipStart = performance.now();
+    }
+
+    function drawWrapper(cx, cy, p, sway) {
+      if (p <= 0) return;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(sway * 0.35);
+      const grad = ctx.createLinearGradient(-95, -65, 95, 130);
+      grad.addColorStop(0, "#f7ecd4");
+      grad.addColorStop(0.55, "#dec59a");
+      grad.addColorStop(1, "#9b7b52");
+      ctx.globalAlpha = clamp01(p * 1.4);
+      ctx.beginPath();
+      ctx.moveTo(0, 128 * p);
+      ctx.lineTo(-96 * p, -36 * p);
+      ctx.quadraticCurveTo(0, -8 * p, 96 * p, -36 * p);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRibbon(cx, cy, p, sway) {
+      if (p <= 0) return;
+      ctx.save();
+      ctx.translate(cx, cy + 42);
+      ctx.rotate(sway * 0.45);
+      ctx.globalAlpha = clamp01(p * 1.5);
+      ctx.fillStyle = "#f472b6";
+      ctx.beginPath();
+      ctx.ellipse(-22 * p, 0, 24 * p, 11 * p, -0.35, 0, Math.PI * 2);
+      ctx.ellipse( 22 * p, 0, 24 * p, 11 * p,  0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fb7185";
+      ctx.lineWidth = 6 * p;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-4, 4);
+      ctx.quadraticCurveTo(-28, 44 * p, -40, 82 * p);
+      ctx.moveTo(4, 4);
+      ctx.quadraticCurveTo(26, 48 * p, 38, 86 * p);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 8 * p, 0, Math.PI * 2);
+      ctx.fillStyle = "#fda4af";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawStems(cx, cy, p, sway) {
+      if (p <= 0) return;
+      ctx.save();
+      ctx.strokeStyle = "#4d7c4a";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      for (const t of tulips) {
+        const tp = clamp01((p - t.delay * 0.4) / 0.6);
+        if (tp <= 0) continue;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + 46);
+        ctx.quadraticCurveTo(cx + t.ox * 0.45 + sway * 16, cy - 8, cx + t.ox + sway * 24, cy + t.oy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawTulip(cx, cy, t, bloom, sway, timeSec) {
+      if (bloom <= 0) return;
+      const open = easeOutCubic(bloom);
+      ctx.save();
+      ctx.translate(cx + t.ox + sway * 24, cy + t.oy + Math.sin(timeSec * 2 + t.delay * 8) * 2);
+      ctx.rotate(t.rot + sway * 0.6);
+      ctx.scale(t.scale * (0.4 + 0.6 * open), t.scale * (0.4 + 0.6 * open));
+      const spread = 12 + open * 14;
+      const height = 40 + open * 10;
+      ctx.fillStyle = `hsla(${t.hue}, 78%, 52%, 0.95)`;
+      ctx.beginPath();
+      ctx.ellipse(0, -height * 0.45, spread * 0.85, height * 0.56, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `hsla(${t.hue + 4}, 85%, 64%, 0.98)`;
+      ctx.beginPath();
+      ctx.ellipse(-spread * 0.58, -height * 0.35, spread * 0.62, height * 0.52, -0.25 - open * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `hsla(${t.hue - 4}, 82%, 58%, 0.98)`;
+      ctx.beginPath();
+      ctx.ellipse(spread * 0.58, -height * 0.35, spread * 0.62, height * 0.52, 0.25 + open * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function updateCode(progress) {
+      const chars = Math.floor(clamp01(progress * 1.15) * fullCode.length);
+      const escaped = fullCode.slice(0, chars)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/\b(const)\b/g, '<span class="kw">$1</span>')
+        .replace(/(buildTulips|log)/g, '<span class="fn">$1</span>')
+        .replace(/("[^"]*")/g, '<span class="str">$1</span>');
+      codeBox.innerHTML = escaped + '<span style="opacity:.8">▌</span>';
+    }
+
+    function frameTulips(now) {
+      if (w > 0 && h > 0) {
+        const elapsed = (now - tulipStart) / 1000;
+        const p = clamp01(elapsed / CONFIG.bloomDuration);
+        const sway = Math.sin(elapsed * 1.35) * 0.06;
+        ctx.clearRect(0, 0, w, h);
+
+        const glow = ctx.createRadialGradient(w * 0.5, h * 0.38, 10, w * 0.5, h * 0.42, w * 0.65);
+        glow.addColorStop(0, "rgba(251, 146, 60, 0.22)");
+        glow.addColorStop(0.5, "rgba(192, 132, 252, 0.08)");
+        glow.addColorStop(1, "rgba(13, 9, 14, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+
+        for (const pt of petals) {
+          const y = ((pt.y + elapsed * pt.speed) % 1 + 1) % 1;
+          const x = ((pt.x + Math.sin(elapsed * 0.8 + pt.phase) * 0.03 + elapsed * pt.drift) % 1 + 1) % 1;
+          ctx.save();
+          ctx.globalAlpha = pt.isPetal ? 0.6 : 0.32;
+          ctx.fillStyle = pt.isPetal ? "#fda4af" : "#fef3c7";
+          ctx.beginPath();
+          ctx.ellipse(x * w, y * h, pt.r * (pt.isPetal ? 1.5 : 1), pt.r, elapsed + pt.phase, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const cx = w * 0.5;
+        const cy = h * 0.39;
+        drawStems(cx, cy, clamp01((p - 0.18) / 0.45), sway);
+        drawWrapper(cx, cy, easeOutCubic(clamp01(p / 0.38)), sway);
+        for (const t of tulips) {
+          drawTulip(cx, cy, t, clamp01((p - t.delay) / 0.42), sway, elapsed);
+        }
+        drawRibbon(cx, cy, clamp01((p - 0.32) / 0.35), sway);
+        updateCode(p);
+      }
+      requestAnimationFrame(frameTulips);
+    }
+    requestAnimationFrame(frameTulips);
+  </script>
+</body>
+</html>
